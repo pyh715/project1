@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>禁毒警示 · 违禁品溯源系统 | 官方演示</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: radial-gradient(ellipse at 20% 30%, #0a0f1e, #010101);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 24px 16px 60px;
+            color: #eef5ff;
+            position: relative;
+            min-height: 100vh;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 40, 80, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 40, 80, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -2;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 20%, rgba(255, 60, 100, 0.1), transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .music-player {
+            background: rgba(20, 28, 45, 0.85);
+            backdrop-filter: blur(16px);
+            border-radius: 80px;
+            padding: 6px 24px 6px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid rgba(255, 100, 150, 0.5);
+            box-shadow: 0 10px 28px rgba(0,0,0,0.4), 0 0 12px rgba(255,51,102,0.2);
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+        .music-player:hover {
+            border-color: #ff5e8e;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.5), 0 0 18px #ff3366;
+            background: rgba(25, 35, 55, 0.95);
+        }
+        .player-icon {
+            background: linear-gradient(135deg, #ff3366, #ff6680);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            box-shadow: 0 0 12px #ff3366aa;
+            transition: 0.2s;
+        }
+        .player-icon:active { transform: scale(0.94);}
+        .track-name {
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #ffdd99, #ffaa66);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .player-status {
+            font-size: 11px;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+        .warning-header {
+            background: linear-gradient(145deg, rgba(30, 26, 47, 0.8), rgba(11, 7, 25, 0.9));
+            backdrop-filter: blur(12px);
+            border-left: 6px solid #ff1e4d;
+            border-radius: 42px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 25px 40px -18px black;
+        }
+        .warning-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFF8E7, #ffc285, #ff8a5c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .badge {
+            background: rgba(255, 30, 77, 0.18);
+            border: 1px solid #ff4d6d;
+            border-radius: 60px;
+            padding: 6px 18px;
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 14px;
+            color: #ffb7c5;
+            backdrop-filter: blur(4px);
+        }
+        .product-card {
+            background: rgba(12, 20, 35, 0.65);
+            backdrop-filter: blur(18px);
+            border-radius: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.3s;
+            box-shadow: 0 28px 38px -18px rgba(0,0,0,0.6);
+        }
+        .card-header {
+            background: rgba(0, 0, 0, 0.55);
+            padding: 22px 28px;
+            border-bottom: 1px solid rgba(255, 70, 100, 0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+        }
+        .product-name {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(125deg, #FFD966, #FF7B89, #FF4D6D);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .danger-chip {
+            background: #b91c2c;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 0 6px #ff4d6d;
+        }
+        .info-section {
+            padding: 28px 28px;
+        }
+        .info-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .info-row {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(255, 240, 200, 0.1);
+            padding-bottom: 10px;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #b9c8ff;
+            min-width: 110px;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+        .info-value {
+            font-weight: 500;
+            text-align: right;
+            word-break: break-word;
+            flex: 1;
+            color: #f0f3ff;
+        }
+        .logistics-timeline {
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            padding: 20px 24px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 80, 120, 0.3);
+        }
+        .timeline-step {
+            display: flex;
+            gap: 16px;
+            margin: 18px 0;
+            align-items: flex-start;
+        }
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            background: #ff5e7e;
+            border-radius: 12px;
+            margin-top: 6px;
+            box-shadow: 0 0 8px #ff3366;
+        }
+        .status-success {
+            background: #0f4c2d;
+            color: #a3f0c2;
+            border-radius: 40px;
+            padding: 5px 16px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.65;
+            margin-top: 48px;
+            letter-spacing: 0.5px;
+        }
+        .error-box {
+            background: #2d0f1a;
+            border-radius: 38px;
+            padding: 32px;
+            text-align: center;
+            border: 1px solid #ff5e7e;
+        }
+        
+        .back-button-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .back-nav-btn {
+            background: rgba(20, 28, 45, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 100, 130, 0.6);
+            border-radius: 60px;
+            padding: 10px 24px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ffcf9a;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .back-nav-btn:hover {
+            background: #ff3366;
+            color: white;
+            border-color: #ffffff;
+            transform: translateX(-3px);
+            box-shadow: 0 8px 20px rgba(255,51,102,0.4);
+        }
+        .back-nav-btn:active {
+            transform: scale(0.97);
+        }
+        
+        .loading {
+            animation: pulse 1.2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6;}
+            100% { opacity: 1;}
+        }
+        
+        @media (max-width: 550px) {
+            .product-name { font-size: 1.6rem; }
+            .info-row { flex-direction: column; gap: 6px; }
+            .info-value { text-align: left; }
+            .warning-header h1 { font-size: 1.6rem;}
+            .card-header { padding: 18px 20px; }
+            .info-section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div class="music-player" id="musicWidget">
+            <div class="player-icon" id="playPauseBtn">🎧</div>
+            <div>
+                <div class="track-name" id="trackName">慢慢 - 颜人中</div>
+                <div class="player-status" id="playerStatus">● 随机曲目</div>
+            </div>
+        </div>
+        <div class="badge">⚠️ 官方禁毒溯源系统 · 严禁制贩吸</div>
+    </div>
+    <div id="backButtonArea" style="display: none;" class="back-button-container">
+        <div class="back-nav-btn" id="backToListBtn">
+            ← 返回毒品档案库
+        </div>
+    </div>
+    <div class="warning-header">
+        <h1>🛡️ 违禁品 · 虚假溯源演示</h1>
+        <p style="margin-top: 14px; font-size: 0.9rem; opacity: 0.9; line-height: 1.4;">根据国家法律，毒品危害个人家庭社会。<br>本系统仅用于<strong>警示教育及实验目的</strong>，所有数据均为虚构反例展示。</p>
+        <div class="badge">扫码即见 · 认清毒品真面目</div>
+    </div>
+    <div id="appContent" class="product-card">
+        <div class="card-header">
+            <span class="product-name">加载溯源中...</span>
+            <span class="danger-chip">一级管控物质</span>
+        </div>
+        <div class="info-section" id="dynamicInfo">
+            <div class="loading">⏳ 正在解析溯源档案，请稍后...</div>
+        </div>
+    </div>
+    <footer>
+        © 国家毒品预防教育 · 一物一码警示系统 | 扫描包装二维码显示详细违法性说明
+    </footer>
+</div>
+<script>
+    // ============================================================
+    // 毒品数据 (鸦片、海洛因、冰毒、吗啡、大麻、可卡因)
+    // 所有内容均为警示教育用途
+    // ============================================================
+    const productsData = [
+        {
+            "id": "OPIUM-001-994",
+            "name": "鸦片",
+            "batch": "PO-FAKE-2024-091",
+            "origin": "金三角虚构据点（非法种植区）",
+            "date": "2024-09-01",
+            "shelfLife": "法律层面永久销毁",
+            "producer": "非法武装组织（已打击）",
+            "testResult": "一级毒品，严重成瘾",
+            "testOrg": "国家禁毒实验室(模拟)",
+            "logistics": [
+                "⚠️ 非法种植 → 走私贩运 → 黑市流通 → 公安缴获",
+                "❌ 吸食后果：器官衰竭、家庭破碎",
+                "⚖️ 刑法第347条：走私贩卖鸦片构成重罪"
+            ],
+            "conclusion": "鸦片系传统毒品，摧毁意志，严禁一切接触。本次溯源展示坚决抵制。"
+        },
+        {
+            "id": "HEROIN-X02-772",
+            "name": "海洛因",
+            "batch": "SEA-ILL-032",
+            "origin": "境外毒源地（已联合铲除）",
+            "date": "2024-07-15",
+            "shelfLife": "不可估量危害",
+            "producer": "跨国贩毒集团",
+            "testResult": "极强成瘾性，白色恶魔",
+            "testOrg": "公安部毒品检验中心",
+            "logistics": [
+                "🛑 隐蔽包装 → 人体藏毒 → 分销网络 → 警方收网",
+                "💀 一次吸食即可成瘾，戒断痛苦致死",
+                "📉 社会危害性极大"
+            ],
+            "conclusion": "海洛因被称为‘毒品之王’，泯灭人性，切勿尝试，远离任何来源。"
+        },
+        {
+            "id": "METH-ICED-567",
+            "name": "冰毒",
+            "batch": "CP-LAB-FAKE008",
+            "origin": "地下制毒窝点（已捣毁）",
+            "date": "2024-10-01",
+            "shelfLife": "永久危害神经",
+            "producer": "制毒犯罪团伙",
+            "testResult": "甲基苯丙胺，强中枢兴奋",
+            "testOrg": "国家毒品检测中心",
+            "logistics": [
+                "🧪 化学合成 → 层层中转 → 娱乐场所贩卖 → 禁毒收网",
+                "🧠 导致精神分裂、脑损伤",
+                "🚔 中国对冰毒犯罪零容忍"
+            ],
+            "conclusion": "冰毒摧毁大脑神经，造成不可逆损伤，远离合成毒品，珍爱生命。"
+        },
+        {
+            "id": "MORPHINE-D5-345",
+            "name": "吗啡",
+            "batch": "MED-ABUSE-01",
+            "origin": "医疗用途非法流失（案例模拟）",
+            "date": "2024-08-20",
+            "shelfLife": "滥用即毒品",
+            "producer": "非法提取团伙",
+            "testResult": "医用镇痛剂，但非法流入为毒品",
+            "testOrg": "食药监检定机构",
+            "logistics": [
+                "💊 医院盗窃 → 黑市高价转卖 → 吸毒人员滥用",
+                "⚠️ 成瘾性极强，呼吸抑制死亡风险"
+            ],
+            "conclusion": "吗啡严格医疗管制，非法使用等同吸毒，禁毒人民战争需要全员参与。"
+        },
+        {
+            "id": "CANNABIS-WEED-789",
+            "name": "大麻",
+            "batch": "OUTLAW-GROW-22",
+            "origin": "境外合法化陷阱（国内违法）",
+            "date": "2024-09-12",
+            "shelfLife": "精神活性长期残留",
+            "producer": "走私集团",
+            "testResult": "四氢大麻酚，致幻成瘾",
+            "testOrg": "毒品鉴定中心",
+            "logistics": [
+                "🌿 隐蔽种植 → 走私入境 → 娱乐滥用 → 公安机关查处",
+                "📚 损害认知功能，诱发精神疾病"
+            ],
+            "conclusion": "我国明确将大麻及其衍生物列为毒品，任何形式吸食均属违法，坚决抵制。"
+        },
+        {
+            "id": "COCAINE-CLN-123",
+            "name": "可卡因",
+            "batch": "SA-COL-009",
+            "origin": "南美毒源地伪装货运",
+            "date": "2024-10-05",
+            "shelfLife": "高纯度兴奋剂危害",
+            "producer": "国际贩毒组织",
+            "testResult": "古柯碱，强烈兴奋剂类毒品",
+            "testOrg": "海关缉私检验室",
+            "logistics": [
+                "📦 货物夹藏 → 跨国快件 → 分销下线 → 查缉抓捕",
+                "💔 造成心肌梗塞、脑出血，导致极端暴力倾向"
+            ],
+            "conclusion": "可卡因是顶级危害毒品，易引发猝死，坚决杜绝一切好奇心。"
+        }
+    ];
+    // ============================================================
+    // 音乐播放器 - 三首歌：慢慢、海屿你、嗜好
+    // 音乐文件需要放在 music/ 文件夹下
+    // ============================================================
+    let audio = new Audio();
+    let isPlaying = false;
+    let musicStarted = false;
+    let currentTrack = 0;
+    // 三首歌曲列表
+    const musicList = [
+        { name: "慢慢 - 颜人中", url: "music/慢慢.mp3" },
+        { name: "海屿你 - 三七", url: "music/海屿你-三七.mp3" },
+        { name: "嗜好 - 颜人中", url: "music/嗜好.mp3" }
+    ];
+    function loadAudioTrack(index) {
+        const track = musicList[index % musicList.length];
+        audio.src = track.url;
+        audio.loop = true;
+        audio.volume = 0.5;
+        document.getElementById('trackName').innerText = track.name;
+        updateMusicUI();
+    }
+    function updateMusicUI() {
+        const statusSpan = document.getElementById('playerStatus');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        if (isPlaying) {
+            statusSpan.innerHTML = "🎧 音浪来袭 · 播放中";
+            playPauseBtn.innerHTML = "⏸️";
+        } else {
+            statusSpan.innerHTML = "🎛️ 点击播放DJ音轨";
+            playPauseBtn.innerHTML = "🎧";
+        }
+    }
+    function tryPlayMusic() {
+        if (musicStarted) return;
+        musicStarted = true;
+        audio.play().then(() => {
+            isPlaying = true;
+            updateMusicUI();
+            console.log("✅ 正在播放：" + musicList[currentTrack].name);
+        }).catch(err => {
+            console.log("需要用户点击页面后播放", err);
+            musicStarted = false;
+        });
+    }
+    function nextSong() {
+        currentTrack = (currentTrack + 1) % musicList.length;
+        loadAudioTrack(currentTrack);
+        if (isPlaying) {
+            audio.play().catch(e => console.log(e));
+        }
+    }
+    // 监听用户首次点击页面播放音乐
+    document.addEventListener('click', tryPlayMusic);
+    document.addEventListener('touchstart', tryPlayMusic);
+    // 播放/暂停按钮控制
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    if (playPauseBtn) {
+        playPauseBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+            } else {
+                audio.play().then(() => {
+                    isPlaying = true;
+                }).catch(err => console.log(err));
+            }
+            updateMusicUI();
+        });
+    }
+    // 双击切歌
+    const musicDiv = document.querySelector('.music-player');
+    if (musicDiv) {
+        musicDiv.addEventListener('dblclick', () => {
+            nextSong();
+            const statusSpan = document.getElementById('playerStatus');
+            statusSpan.innerHTML = "🎲 随机切换";
+            setTimeout(() => updateMusicUI(), 800);
+        });
+    }
+    // 歌曲结束时自动播放下一首
+    audio.addEventListener('ended', () => {
+        nextSong();
+    });
+    // 随机选择一首开始
+    currentTrack = Math.floor(Math.random() * musicList.length);
+    loadAudioTrack(currentTrack);
+    // ============================================================
+    // 页面业务逻辑
+    // ============================================================
+    function getProductIdFromUrl() {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get('id');
+    }
+    function toggleBackButton(show) {
+        const btnArea = document.getElementById('backButtonArea');
+        if (show) {
+            btnArea.style.display = 'flex';
+        } else {
+            btnArea.style.display = 'none';
+        }
+    }
+    function goBackToHome() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('id');
+        window.history.pushState({}, '', url);
+        renderProduct();
+        toggleBackButton(false);
+    }
+    function showProductListPanel() {
+        const headerName = document.querySelector('.card-header .product-name');
+        headerName.innerText = "毒品档案库";
+        const dynamicDiv = document.getElementById('dynamicInfo');
+        const listHtml = `
+            <div style="padding: 4px 0px;">
+                <p style="margin-bottom: 22px; font-weight: 500; background: rgba(0,0,0,0.3); display: inline-block; padding: 5px 18px; border-radius: 60px;">🚨 一物一码违禁品档案（警示教育）</p>
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    ${productsData.map(prod => `
+                        <div class="product-list-item" data-id="${prod.id}" style="background: linear-gradient(105deg, rgba(10,20,35,0.8), rgba(25,20,40,0.7)); border-radius: 60px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #ff4d6d60; transition: all 0.2s; backdrop-filter: blur(4px); box-shadow: 0 6px 14px rgba(0,0,0,0.3);">
+                            <div><strong style="font-size: 1.45rem; background: linear-gradient(135deg,#ffbc6e,#ff6a88); -webkit-background-clip: text; background-clip: text; color: transparent;">${prod.name}</strong><br><span style="font-size: 11px; opacity:0.8;">编号: ${prod.id}</span></div>
+                            <div style="background:#b91c2c; border-radius: 40px; padding: 8px 18px; font-weight: bold; font-size: 0.8rem;">🔍 查看溯源</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div style="margin-top: 32px; background:rgba(0,0,0,0.5); border-radius: 28px; padding: 16px; text-align: center; border-left: 4px solid #ff4d6d;">
+                    ⚠️ 《中华人民共和国禁毒法》明确规定：吸食、贩卖、携带毒品属于严重犯罪，切勿以身试法。
+                </div>
+            </div>
+        `;
+        dynamicDiv.innerHTML = listHtml;
+        
+        document.querySelectorAll('.product-list-item').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = el.getAttribute('data-id');
+                if (id) {
+                    window.location.href = `?id=${id}`;
+                }
+            });
+        });
+    }
+    function showProductDetail(product) {
+        const nameSpan = document.querySelector('.card-header .product-name');
+        nameSpan.innerText = product.name;
+        const logisticsHtml = `
+            <div class="logistics-timeline">
+                <h4 style="margin-bottom: 14px; display: flex; gap: 10px;">🚨 非法物流轨迹 / 公安打击节点</h4>
+                ${product.logistics.map(step => `
+                    <div class="timeline-step">
+                        <div class="timeline-dot"></div>
+                        <div style="flex:1; font-weight: 400;">${step}</div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        const infoHtml = `
+            <div class="info-grid">
+                <div class="info-row"><span class="info-label">产品编号</span><span class="info-value">${product.id}</span></div>
+                <div class="info-row"><span class="info-label">生产批次</span><span class="info-value">${product.batch}</span></div>
+                <div class="info-row"><span class="info-label">虚假产地</span><span class="info-value">${product.origin}</span></div>
+                <div class="info-row"><span class="info-label">查获/虚假日期</span><span class="info-value">${product.date}</span></div>
+                <div class="info-row"><span class="info-label">法律保质期</span><span class="info-value">${product.shelfLife}</span></div>
+                <div class="info-row"><span class="info-label">犯罪组织</span><span class="info-value">${product.producer}</span></div>
+                <div class="info-row"><span class="info-label">检测结论</span><span class="info-value"><span class="status-success">${product.testResult}</span></span></div>
+                <div class="info-row"><span class="info-label">检测机构</span><span class="info-value">${product.testOrg}</span></div>
+            </div>
+            <div style="margin-top: 24px;"><h4>📢 禁毒溯源结论</h4><p style="background:#00000050; padding: 16px; border-radius: 28px; line-height: 1.5;">${product.conclusion}</p></div>
+            ${logisticsHtml}
+            <div style="margin-top: 20px; font-size:12px; border-top: 1px solid #ff5e7e40; padding-top: 16px;">⚠️ 以上信息均为警示教育虚构内容，展示毒品危害及法律打击成果。</div>
+        `;
+        const dynamicDiv = document.getElementById('dynamicInfo');
+        dynamicDiv.innerHTML = infoHtml;
+    }
+    function renderProduct() {
+        const productId = getProductIdFromUrl();
+        if (!productId) {
+            toggleBackButton(false);
+            showProductListPanel();
+            document.querySelector('.card-header .product-name').innerText = "毒品档案库";
+            return;
+        }
+        toggleBackButton(true);
+        const matchedProduct = productsData.find(p => p.id === productId);
+        if (!matchedProduct) {
+            document.getElementById('dynamicInfo').innerHTML = `<div class="error-box"><span style="color:#ff8c8c;">⚠️ 未找到该违禁品编号: ${productId}<br>请检查二维码中的ID是否正确。<br>禁毒警示: 所有毒品均为非法，此系统仅教育演示。</span></div>`;
+            document.querySelector('.card-header .product-name').innerText = "未知物品";
+            return;
+        }
+        showProductDetail(matchedProduct);
+    }
+    document.getElementById('backToListBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goBackToHome();
+    });
+    window.addEventListener('popstate', () => renderProduct());
+    
+    renderProduct();
+    window.addEventListener('beforeunload', () => {
+        if(audio) audio.pause();
+    });
+</script>
+</body>
+</html>
